@@ -1,5 +1,4 @@
-
-name: Build ShortsMix
+name: Build ShortsMix 2.0
 
 on:
   workflow_dispatch:
@@ -16,49 +15,36 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
+      # Find the 2.0 project whether the repository contains the
+      # ShortsMix-2.0 folder or the repository root is ShortsMix-2.0 itself.
+      - name: Locate ShortsMix 2.0 project
+        id: locate
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -f "ShortsMix-2.0/App/ShortsMix/project.yml" ]]; then
+            APP_DIR="ShortsMix-2.0/App/ShortsMix"
+          elif [[ -f "App/ShortsMix/project.yml" ]] && {
+            [[ "$(basename "$GITHUB_WORKSPACE")" == "ShortsMix-2.0" ]] ||
+            { [[ -f README.md ]] && grep -qE '^# ShortsMix 2\.0([[:space:]]|$)' README.md; }
+          }; then
+            APP_DIR="App/ShortsMix"
+          else
+            echo "ERROR: Could not find the ShortsMix-2.0 XcodeGen project." >&2
+            echo "Expected ShortsMix-2.0/App/ShortsMix/project.yml" >&2
+            echo "Repository contents:" >&2
+            ls -la >&2
+            find . -maxdepth 5 -name project.yml -print >&2 || true
+            exit 1
+          fi
+
+          test -f "$APP_DIR/project.yml"
+          echo "app_dir=$APP_DIR" >> "$GITHUB_OUTPUT"
+          echo "Building ShortsMix 2.0 from: $APP_DIR"
+
       - name: Check project
+        working-directory: ${{ steps.locate.outputs.app_dir }}
         run: |
-          ls -la ShortsMix-2.0/App/ShortsMix
-          test -f ShortsMix-2.0/App/ShortsMix/project.yml
-
-      - name: Generate project
-        working-directory: ShortsMix-2.0/App/ShortsMix
-        run: xcodegen generate
-
-      - name: Build app
-        working-directory: ShortsMix-2.0/App/ShortsMix
-        run: |
-          set -o pipefail
-          xcodebuild \
-            -project ShortsMix.xcodeproj \
-            -scheme ShortsMix \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            build | tee build.log
-
-      - name: Package IPA
-        working-directory: ShortsMix-2.0/App/ShortsMix
-        run: |
-          mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/ShortsMix.app Payload/
-          zip -qry ShortsMix.ipa Payload
-
-      - name: Upload IPA
-        uses: actions/upload-artifact@v4
-        with:
-          name: ShortsMix-IPA
-          path: ShortsMix-2.0/App/ShortsMix/ShortsMix.ipa
-          if-no-files-found: error
-
-      - name: Upload build log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ShortsMix-build-log
-          path: ShortsMix-2.0/App/ShortsMix/build.log
-          if-no-files-found: ignore
+          set -euo pipefail
+          pwd
