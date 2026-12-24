@@ -1,0 +1,64 @@
+
+name: Build ShortsMix
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-26
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Check project
+        run: |
+          ls -la ShortsMix-2.0/App/ShortsMix
+          test -f ShortsMix-2.0/App/ShortsMix/project.yml
+
+      - name: Generate project
+        working-directory: ShortsMix-2.0/App/ShortsMix
+        run: xcodegen generate
+
+      - name: Build app
+        working-directory: ShortsMix-2.0/App/ShortsMix
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ShortsMix.xcodeproj \
+            -scheme ShortsMix \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build | tee build.log
+
+      - name: Package IPA
+        working-directory: ShortsMix-2.0/App/ShortsMix
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/ShortsMix.app Payload/
+          zip -qry ShortsMix.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShortsMix-IPA
+          path: ShortsMix-2.0/App/ShortsMix/ShortsMix.ipa
+          if-no-files-found: error
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShortsMix-build-log
+          path: ShortsMix-2.0/App/ShortsMix/build.log
+          if-no-files-found: ignore
