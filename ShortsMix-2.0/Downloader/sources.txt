@@ -1,0 +1,4 @@
+# One source per line (channel /shorts pages, playlists, or ytsearch queries).
+# Paste the source list from your original script here.
+https://www.youtube.com/@ICC/shorts
+https://www.youtube.com/@BCCI/shorts

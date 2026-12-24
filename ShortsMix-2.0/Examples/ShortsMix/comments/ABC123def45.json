@@ -1,0 +1,50 @@
+{
+  "schema": "shortsmix.comments.v1",
+  "video_id": "ABC123def45",
+  "title": "Virat Kohli Century Edit",
+  "url": "https://www.youtube.com/shorts/ABC123def45",
+  "retrieved_at": "2026-12-23T12:11:56",
+  "status": "complete",
+  "error": null,
+  "comment_count_reported": 3,
+  "comments_saved": 3,
+  "top_level_count": 2,
+  "comments": [
+    {
+      "id": "c1",
+      "parent": "root",
+      "author": "@a",
+      "author_id": null,
+      "text": "great",
+      "timestamp": 1700000000,
+      "time_text": null,
+      "like_count": 5,
+      "is_pinned": false,
+      "is_uploader": false
+    },
+    {
+      "id": "c2",
+      "parent": "c1",
+      "author": "@b",
+      "author_id": null,
+      "text": "agreed",
+      "timestamp": null,
+      "time_text": null,
+      "like_count": 0,
+      "is_pinned": false,
+      "is_uploader": false
+    },
+    {
+      "id": "c3",
+      "parent": "root",
+      "author": "@c",
+      "author_id": null,
+      "text": "wow",
+      "timestamp": null,
+      "time_text": null,
+      "like_count": null,
+      "is_pinned": false,
+      "is_uploader": false
+    }
+  ]
+}
